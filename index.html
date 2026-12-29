@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الهلال الأحمر الجزائري - مكتب فرندة | منصة التبرع بالدم</title>
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- خط Cairo من Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- أيقونات Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        cairo: ['Cairo', 'sans-serif'],
+                    },
+                    colors: {
+                        cra: {
+                            red: '#C8102E',
+                            darkRed: '#A00D25',
+                            lightRed: '#FDF2F4',
+                            green: '#10B981',
+                            darkGreen: '#059669',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: #F8FAFC;
+            scroll-behavior: smooth;
+        }
+        /* تأثير نبض خفيف لنداءات الاستغاثة القصوى */
+        @keyframes pulse-urgent {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(200, 16, 46, 0.4); }
+            50% { box-shadow: 0 0 0 10px rgba(200, 16, 46, 0); }
+        }
+        .urgent-pulse {
+            animation: pulse-urgent 2s infinite;
+        }
+        /* تحسين مظهر شريط التمرير */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #C8102E;
+        }
+        .tab-active {
+            color: #C8102E;
+            border-bottom: 3px solid #C8102E;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased flex flex-col min-h-screen">
+
+    <!-- شريط الإشعارات العائم (Toast Notifications) -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
+
+    <!-- الشريط العلوي (Navbar) -->
+    <header class="bg-white shadow-sm sticky top-0 z-40 border-b border-slate-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <!-- الشعار والعنوان -->
+                <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('home')">
+                    <!-- شعار SVG مبسط للهلال الأحمر الجزائري وقطرة الدم -->
+                    <div class="w-12 h-12 rounded-2xl bg-cra-lightRed flex items-center justify-center shadow-inner border border-red-100 shrink-0">
+                        <svg viewBox="0 0 64 64" class="w-9 h-9" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <!-- الهلال الأحمر -->
+                            <path d="M38 10C25.8497 10 16 19.8497 16 32C16 44.1503 25.8497 54 38 54C42.8 54 47.2 52.4 50.8 49.7C45.8 50.7 40.3 49.3 36.1 45.1C28.8 37.8 28.8 26.2 36.1 18.9C40.3 14.7 45.8 13.3 50.8 14.3C47.2 11.6 42.8 10 38 10Z" fill="#C8102E"/>
+                            <!-- قطرة الدم -->
+                            <path d="M44 20C44 20 35 30.2 35 36.5C35 41.4706 39.0294 45.5 44 45.5C48.9706 45.5 53 41.4706 53 36.5C53 30.2 44 20 44 20Z" fill="#C8102E"/>
+                            <path d="M41.5 34.5C40.5 35.5 40 37 40.2 38.5" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">الهلال الأحمر الجزائري</h1>
+                        <p class="text-xs sm:text-sm font-semibold text-cra-red">مكتب فرندة | منصة التبرع بالدم</p>
+                    </div>
+                </div>
+
+                <!-- قائمة التنقل لسطح المكتب -->
+                <nav class="hidden md:flex items-center gap-6">
+                    <button onclick="switchTab('home')" data-tab="home" class="nav-btn py-2 text-sm font-semibold text-slate-600 hover:text-cra-red transition tab-active">الرئيسية والنداءات</button>
+                    <button onclick="switchTab('donors')" data-tab="donors" class="admin-only !hidden nav-btn py-2 text-sm font-semibold text-slate-600 hover:text-cra-red transition">دليل المتبرعين</button>
+                    <button onclick="switchTab('register')" data-tab="register" class="nav-btn py-2 text-sm font-semibold text-slate-600 hover:text-cra-red transition">سجل كمتبرع</button>
+                    <button onclick="switchTab('awareness')" data-tab="awareness" class="nav-btn py-2 text-sm font-semibold text-slate-600 hover:text-cra-red transition">إرشادات التبرع</button>
+                    <button onclick="switchTab('admin')" data-tab="admin" class="nav-btn mr-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-cra-red"></i>
+                        لوحة الإدارة
+                    </button>
+                </nav>
+
+                <!-- زر القائمة للهواتف -->
+                <button onclick="toggleMobileMenu()" class="md:hidden p-2.5 rounded-xl text-slate-600 hover:bg-slate-100 transition">
+                    <i class="fa-solid fa-bars text-xl" id="mobile-menu-icon"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- القائمة المنسدلة للهواتف -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 px-4 py-3 space-y-2 shadow-lg">
+            <button onclick="switchTab('home'); toggleMobileMenu()" class="w-full text-right px-4 py-3 rounded-xl hover:bg-cra-lightRed font-semibold text-slate-700 flex items-center gap-3">
+                <i class="fa-solid fa-house text-cra-red w-5"></i> الرئيسية والنداءات العاجلة
+            </button>
+            <button onclick="switchTab('donors'); toggleMobileMenu()" class="admin-only !hidden w-full text-right px-4 py-3 rounded-xl hover:bg-cra-lightRed font-semibold text-slate-700 flex items-center gap-3">
+                <i class="fa-solid fa-users text-cra-red w-5"></i> دليل المتبرعين
+            </button>
+            <button onclick="switchTab('register'); toggleMobileMenu()" class="w-full text-right px-4 py-3 rounded-xl hover:bg-cra-lightRed font-semibold text-slate-700 flex items-center gap-3">
+                <i class="fa-solid fa-hand-holding-droplet text-cra-red w-5"></i> سجل كمتبرع الآن
+            </button>
+            <button onclick="switchTab('awareness'); toggleMobileMenu()" class="w-full text-right px-4 py-3 rounded-xl hover:bg-cra-lightRed font-semibold text-slate-700 flex items-center gap-3">
+                <i class="fa-solid fa-circle-info text-cra-red w-5"></i> شروط وفوائد التبرع
+            </button>
+            <button onclick="switchTab('admin'); toggleMobileMenu()" class="w-full text-right px-4 py-3 rounded-xl bg-slate-100 font-bold text-slate-800 flex items-center gap-3">
+                <i class="fa-solid fa-shield-halved text-cra-red w-5"></i> لوحة الإدارة (مكتب فرندة)
+            </button>
+        </div>
+    </header>
+
+    <div id="preview-banner" class="hidden bg-amber-100 text-amber-900 text-center text-sm font-bold px-4 py-2">
+        وضع المعاينة: قاعدة البيانات غير مربوطة، وأي بيانات تُدخل لن تُحفظ.
+    </div>
+
+    <!-- المحتوى الرئيسي -->
+    <main class="flex-grow">
+
+        <!-- ======================= التبويب 1: الرئيسية والنداءات ======================= -->
+        <section id="tab-home" class="tab-section">
+            <!-- البانر الترحيبي (Hero Section) -->
+            <div class="relative bg-gradient-to-bl from-cra-red via-[#b00e28] to-[#800a1d] text-white overflow-hidden">
+                <!-- أشكال زخرفية خلفية -->
+                <div class="absolute inset-0 opacity-10">
+                    <svg class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                            <pattern id="grid-pattern" width="40" height="40" patternUnits="userSpaceOnUse">
+                                <circle cx="20" cy="20" r="1.5" fill="white"/>
+                            </pattern>
+                        </defs>
+                        <rect width="100%" height="100%" fill="url(#grid-pattern)"/>
+                    </svg>
+                </div>
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 relative z-10">
+                    <div class="max-w-3xl">
+                        <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/15 backdrop-blur-sm text-xs sm:text-sm font-bold mb-5 border border-white/20">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            ولاية تيارت - دائرة فرندة | منصة متزامنة لحظياً
+                        </span>
+                        <h2 class="text-3xl sm:text-5xl font-black leading-tight mb-5">
+                            قطرة دم.. تنقذ حياة في <span class="text-red-200">فرندة</span>
+                        </h2>
+                        <p class="text-base sm:text-lg text-red-50/90 leading-relaxed mb-8 max-w-2xl">
+                            منصة الهلال الأحمر الجزائري بفرندة لربط المتبرعين بالدم بالحالات الاستعجالية في المؤسسة العمومية الاستشفائية بفرندة. تبرعك اليوم قد يكون الأمل الوحيد لمريض غداً.
+                        </p>
+                        <div class="flex flex-wrap gap-3 sm:gap-4">
+                            <button onclick="switchTab('register')" class="px-7 py-3.5 rounded-2xl bg-white text-cra-red font-extrabold shadow-lg hover:bg-red-50 transition transform hover:-translate-y-0.5 flex items-center gap-2 text-sm sm:text-base">
+                                <i class="fa-solid fa-heart-pulse"></i>
+                                سجل كمتبرع الآن
+                            </button>
+                            <a href="#urgent-appeals-section" class="px-7 py-3.5 rounded-2xl bg-white/15 hover:bg-white/25 text-white border border-white/30 backdrop-blur-sm font-bold transition flex items-center gap-2 text-sm sm:text-base">
+                                <i class="fa-solid fa-bullhorn"></i>
+                                تصفح نداءات الاستغاثة
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الإحصائيات الحية -->
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+                    <!-- إجمالي المتبرعين -->
+                    <div class="admin-only !hidden bg-white rounded-2xl p-6 shadow-md border border-slate-100 flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-cra-lightRed text-cra-red flex items-center justify-center text-2xl shrink-0">
+                            <i class="fa-solid fa-users"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-slate-500 font-semibold">إجمالي المتبرعين المسجلين</p>
+                            <h3 class="text-3xl font-black text-slate-900 mt-1" id="stat-total-donors">0</h3>
+                        </div>
+                    </div>
+                    <!-- النداءات النشطة -->
+                    <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-100 flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-2xl shrink-0">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-slate-500 font-semibold">النداءات العاجلة النشطة</p>
+                            <h3 class="text-3xl font-black text-slate-900 mt-1" id="stat-active-appeals">0</h3>
+                        </div>
+                    </div>
+                    <!-- الحالات التي تمت تلبيتها -->
+                    <div class="bg-white rounded-2xl p-6 shadow-md border border-slate-100 flex items-center gap-4">
+                        <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl shrink-0">
+                            <i class="fa-solid fa-circle-check"></i>
+                        </div>
+                        <div>
+                            <p class="text-sm text-slate-500 font-semibold">الحالات التي تمت تلبيتها</p>
+                            <h3 class="text-3xl font-black text-slate-900 mt-1" id="stat-fulfilled-appeals">0</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- قسم النداءات العاجلة -->
+            <div id="urgent-appeals-section" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+                <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+                    <div>
+                        <h3 class="text-2xl sm:text-3xl font-black text-slate-900 flex items-center gap-3">
+                            <span class="w-3 h-3 rounded-full bg-cra-red animate-ping"></span>
+                            نداءات التبرع العاجلة
+                        </h3>
+                        <p class="text-slate-500 mt-1 text-sm sm:text-base">حالات طارئة تحتاج إلى تدخل سريع في المؤسسات الصحية بفرندة</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <select id="appeal-filter-blood" onchange="renderAppeals()" class="px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-700 focus:ring-2 focus:ring-cra-red outline-none">
+                            <option value="all">جميع الفصائل المطلوبة</option>
+                            <option value="O-">O-</option>
+                            <option value="O+">O+</option>
+                            <option value="A+">A+</option>
+                            <option value="A-">A-</option>
+                            <option value="B+">B+</option>
+                            <option value="B-">B-</option>
+                            <option value="AB+">AB+</option>
+                            <option value="AB-">AB-</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- شبكة بطاقات النداءات -->
+                <div id="appeals-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- يتم ملء البطاقات ديناميكياً عبر JavaScript -->
+                    <div class="col-span-full text-center py-12 text-slate-400">
+                        <i class="fa-solid fa-spinner fa-spin text-3xl mb-3 text-cra-red"></i>
+                        <p class="font-semibold">جاري تحميل النداءات العاجلة...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================= التبويب 2: دليل المتبرعين ======================= -->
+        <section id="tab-donors" class="tab-section hidden py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-8">
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900">دليل المتبرعين في فرندة</h2>
+                <p class="text-slate-500 mt-1">ابحث عن متبرع حسب فصيلة الدم والحي للتواصل المباشر في حالات الطوارئ</p>
+            </div>
+
+            <!-- شريط البحث والتصفية -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 mb-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1.5">فصيلة الدم</label>
+                    <select id="donor-filter-blood" onchange="renderDonors()" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-slate-800 focus:bg-white focus:ring-2 focus:ring-cra-red outline-none">
+                        <option value="all">الكل (جميع الفصائل)</option>
+                        <option value="O-">O- (واهب عام)</option>
+                        <option value="O+">O+</option>
+                        <option value="A+">A+</option>
+                        <option value="A-">A-</option>
+                        <option value="B+">B+</option>
+                        <option value="B-">B-</option>
+                        <option value="AB+">AB+</option>
+                        <option value="AB-">AB-</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1.5">الحي / البلدية في فرندة</label>
+                    <input type="text" id="donor-filter-area" oninput="renderDonors()" placeholder="مثال: وسط المدينة، عين الحمار..." class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-semibold focus:bg-white focus:ring-2 focus:ring-cra-red outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1.5">حالة التوفر</label>
+                    <select id="donor-filter-status" onchange="renderDonors()" class="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-slate-50 text-sm font-bold text-slate-800 focus:bg-white focus:ring-2 focus:ring-cra-red outline-none">
+                        <option value="all">الكل</option>
+                        <option value="available">متاح للتبرع حالياً</option>
+                        <option value="recent">تبرع مؤخراً</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- قائمة بطاقات المتبرعين -->
+            <div id="donors-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                <!-- يتم ملؤها ديناميكياً -->
+            </div>
+        </section>
+
+        <!-- ======================= التبويب 3: تسجيل متبرع جديد ======================= -->
+        <section id="tab-register" class="tab-section hidden py-10 max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="bg-white rounded-3xl shadow-md border border-slate-100 overflow-hidden">
+                <div class="bg-cra-red text-white px-6 sm:px-8 py-6">
+                    <h2 class="text-2xl font-black flex items-center gap-3">
+                        <i class="fa-solid fa-hand-holding-droplet"></i>
+                        تسجيل متبرع جديد
+                    </h2>
+                    <p class="text-red-100 text-sm mt-1">بياناتك تُساهم في تسريع الوصول إليك عند الحاجة الماسة في مدينة فرندة وضواحيها.</p>
+                </div>
+
+                <form id="donor-form" class="p-6 sm:p-8 space-y-5">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1.5">الاسم واللقب <span class="text-cra-red">*</span></label>
+                            <input type="text" id="reg-name" required placeholder="مثال: أحمد بن علي" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-cra-red outline-none text-sm font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1.5">فصيلة الدم <span class="text-cra-red">*</span></label>
+                            <select id="reg-blood" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-cra-red outline-none text-sm font-bold bg-white">
+                                <option value="">اختر الفصيلة...</option>
+                                <option value="O-">O-</option>
+                                <option value="O+">O+</option>
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1.5">رقم الهاتف <span class="text-cra-red">*</span></label>
+                            <input type="tel" id="reg-phone" required pattern="[0-9\s\+\-]{9,15}" placeholder="05 / 06 / 07 ..." dir="ltr" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-cra-red outline-none text-sm font-bold text-right">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-slate-700 mb-1.5">الحي / البلدية في فرندة <span class="text-cra-red">*</span></label>
+                            <input type="text" id="reg-area" required list="frenda-areas" placeholder="اختر أو اكتب اسم الحي..." class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-cra-red outline-none text-sm font-semibold">
+                            <datalist id="frenda-areas">
+                                <option value="وسط مدينة فرندة">
+                                <option value="حي النصر">
+                                <option value="حي 1 نوفمبر">
+                                <option value="حي عين الحمار">
+                                <option value="حي سيدي بختي">
+                                <option value="حي المحطة">
+                                <option value="حي الهضاب">
+                                <option value="بلدية عين الحديد">
+                                <option value="بلدية تخمارت">
+                            </datalist>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1.5">الجنس <span class="text-cra-red">*</span></label>
+                        <select id="reg-gender" required class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-cra-red outline-none text-sm font-bold bg-white">
+                            <option value="">اختر...</option>
+                            <option value="male">ذكر</option>
+                            <option value="female">أنثى</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-1.5">تاريخ آخر تبرع بالدم (اختياري)</label>
+                        <input type="date" id="reg-last-donation" class="w-full px-4 py-3 rounded-xl border border-slate-200 focus:ring-2 focus:ring-cra-red outline-none text-sm font-semibold">
+                        <p class="text-xs text-slate-400 mt-1">تظهر حالتك "متاح للتبرع" بعد 3 أشهر من آخر تبرع للرجال و4 أشهر للنساء.</p>
+                    </div>
+
+                    <div class="pt-2">
+                        <button type="submit" id="btn-submit-donor" class="w-full py-3.5 rounded-2xl bg-cra-red hover:bg-cra-darkRed text-white font-extrabold text-base shadow-md transition flex items-center justify-center gap-2">
+                            <i class="fa-solid fa-paper-plane"></i>
+                            تأكيد التسجيل في قائمة المتبرعين
+                        </button>
+                        <p class="text-xs text-slate-500 mt-2 text-center">بالتسجيل توافق على أن يتصل بك مكتب فرندة عند الحاجة. بياناتك لا يطلع عليها إلا إدارة المكتب.</p>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- ======================= التبويب 4: إرشادات التبرع ======================= -->
+        <section id="tab-awareness" class="tab-section hidden py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-2xl mx-auto mb-10">
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900">كل ما تحتاج معرفته عن التبرع بالدم</h2>
+                <p class="text-slate-500 mt-2">التبرع بالدم عمل إنساني نبيل، آمن تماماً، ويعود بفوائد صحية كبيرة على المتبرع والمريض على حد سواء.</p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- شروط التبرع -->
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+                    <div class="w-12 h-12 rounded-2xl bg-cra-lightRed text-cra-red flex items-center justify-center text-xl mb-4">
+                        <i class="fa-solid fa-clipboard-check"></i>
+                    </div>
+                    <h3 class="text-xl font-extrabold text-slate-900 mb-3">شروط التبرع بالدم</h3>
+                    <ul class="space-y-3 text-sm text-slate-600 font-medium">
+                        <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-emerald-500 mt-1"></i> أن يتراوح عمر المتبرع بين 18 و65 سنة.</li>
+                        <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-emerald-500 mt-1"></i> أن لا يقل الوزن عن 50 كيلوغراماً.</li>
+                        <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-emerald-500 mt-1"></i> التمتع بصحة جيدة وخلو الجسم من الأمراض المعدية.</li>
+                        <li class="flex items-start gap-2.5"><i class="fa-solid fa-check text-emerald-500 mt-1"></i> مرور 3 أشهر على الأقل منذ آخر تبرع للرجال و4 أشهر للنساء.</li>
+                    </ul>
+                </div>
+
+                <!-- فوائد التبرع المنتظم -->
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl mb-4">
+                        <i class="fa-solid fa-heart-pulse"></i>
+                    </div>
+                    <h3 class="text-xl font-extrabold text-slate-900 mb-3">فوائد التبرع للمتبرع</h3>
+                    <ul class="space-y-3 text-sm text-slate-600 font-medium">
+                        <li class="flex items-start gap-2.5"><i class="fa-solid fa-star text-amber-400 mt-1"></i> تنشيط الدورة الدموية وتجديد خلايا الدم في النخاع العظمي.</li>
+                        <li class="flex items-start gap-2.5"><i class="fa-solid fa-star text-amber-400 mt-1"></i> تقليل مخاطر الإصابة بأمراض القلب والأوعية الدموية.</li>
+                        <li class="flex items-start gap-2.5"><i class="fa-solid fa-star text-amber-400 mt-1"></i> إجراء فحص طبي مجاني وتأكد من سلامة الدم قبل التبرع.</li>
+                        <li class="flex items-start gap-2.5"><i class="fa-solid fa-star text-amber-400 mt-1"></i> شعور نفسي رائع بإنقاذ أرواح قد تصل إلى 3 أشخاص من كيس واحد.</li>
+                    </ul>
+                </div>
+
+                <!-- نصائح قبل وبعد التبرع -->
+                <div class="bg-white rounded-3xl p-6 shadow-sm border border-slate-100">
+                    <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl mb-4">
+                        <i class="fa-solid fa-lightbulb"></i>
+                    </div>
+                    <h3 class="text-xl font-extrabold text-slate-900 mb-3">نصائح هامة</h3>
+                    <ul class="space-y-3 text-sm text-slate-600 font-medium">
+                        <li class="flex items-start gap-2.5"><i class="fa-solid fa-droplet text-blue-500 mt-1"></i> اشرب كمية كافية من الماء والسوائل قبل وبعد التبرع.</li>
+                        <li class="flex items-start gap-2.5"><i class="fa-solid fa-utensils text-blue-500 mt-1"></i> تناول وجبة خفيفة وصحية قبل التوجه لمركز حقن الدم.</li>
+                        <li class="flex items-start gap-2.5"><i class="fa-solid fa-bed text-blue-500 mt-1"></i> احرص على أخذ قسط كافٍ من الراحة وتجنب المجهود الشاق بعد التبرع.</li>
+                        <li class="flex items-start gap-2.5"><i class="fa-solid fa-id-card text-blue-500 mt-1"></i> لا تنسَ إحضار بطاقة التعريف الوطنية أو بطاقة فصيلة الدم.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================= التبويب 5: لوحة الإدارة ======================= -->
+        <section id="tab-admin" class="tab-section hidden py-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-black text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-cra-red"></i>
+                        لوحة إدارة مكتب فرندة
+                    </h2>
+                    <p class="text-slate-500 text-sm mt-1">إضافة نداءات استغاثة جديدة، إغلاق الحالات المكتملة، وإدارة المتبرعين</p>
+                </div>
+                <button onclick="logoutAdmin()" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold">تسجيل الخروج</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+                <!-- نموذج إضافة نداء عاجل جديد -->
+                <div class="lg:col-span-5">
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden sticky top-24">
+                        <div class="bg-slate-900 text-white px-6 py-4">
+                            <h3 class="font-bold text-lg flex items-center gap-2">
+                                <i class="fa-solid fa-plus-circle text-cra-red"></i>
+                                نشر نداء تبرع عاجل
+                            </h3>
+                        </div>
+                        <form id="appeal-form" class="p-6 space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">فصيلة الدم المطلوبة</label>
+                                    <select id="adm-blood" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-white">
+                                        <option value="O-">O-</option>
+                                        <option value="O+">O+</option>
+                                        <option value="A+">A+</option>
+                                        <option value="A-">A-</option>
+                                        <option value="B+">B+</option>
+                                        <option value="B-">B-</option>
+                                        <option value="AB+">AB+</option>
+                                        <option value="AB-">AB-</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">عدد الأكياس المطلوبة</label>
+                                    <input type="number" id="adm-bags" min="1" max="20" value="2" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-bold">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">المستشفى / المصلحة</label>
+                                <input type="text" id="adm-hospital" required value="المؤسسة العمومية الاستشفائية بفرندة" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-semibold">
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">درجة الاستعجال</label>
+                                    <select id="adm-urgency" required class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-bold bg-white">
+                                        <option value="critical">حرج جداً (فوري)</option>
+                                        <option value="high">عاجل</option>
+                                        <option value="normal">متوسط</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-slate-600 mb-1">رقم التواصل</label>
+                                    <input type="tel" id="adm-phone" required value="0670714542" dir="ltr" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-right">
+                                </div>
+                            </div>
+
+                            <div>
+                                <label class="block text-xs font-bold text-slate-600 mb-1">تفاصيل إضافية (اختياري)</label>
+                                <textarea id="adm-notes" rows="2" placeholder="مثال: مصلحة الجراحة العامة - حالة ولادة قيصرية..." class="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-sm"></textarea>
+                            </div>
+
+                            <button type="submit" class="w-full py-3 rounded-xl bg-cra-red hover:bg-cra-darkRed text-white font-bold text-sm transition flex items-center justify-center gap-2 shadow-sm">
+                                <i class="fa-solid fa-bullhorn"></i>
+                                نشر النداء الآن
+                            </button>
+                        </form>
+                    </div>
+                </div>
+
+                <!-- إدارة النداءات الحالية وقائمة المتبرعين -->
+                <div class="lg:col-span-7 space-y-8">
+                    <!-- جدول إدارة النداءات -->
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                            <h3 class="font-bold text-slate-900">إدارة النداءات المسجلة</h3>
+                            <span id="admin-appeals-count" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">0</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-right">
+                                <thead class="bg-slate-50 text-slate-500 text-xs font-bold">
+                                    <tr>
+                                        <th class="px-4 py-3">الفصيلة</th>
+                                        <th class="px-4 py-3">المستشفى</th>
+                                        <th class="px-4 py-3">الحالة</th>
+                                        <th class="px-4 py-3 text-center">إجراءات</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-appeals-tbody" class="divide-y divide-slate-100">
+                                    <!-- تُملأ ديناميكياً -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- جدول إدارة المتبرعين -->
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                            <h3 class="font-bold text-slate-900">إدارة قائمة المتبرعين</h3>
+                            <span id="admin-donors-count" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">0</span>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-sm text-right">
+                                <thead class="bg-slate-50 text-slate-500 text-xs font-bold">
+                                    <tr>
+                                        <th class="px-4 py-3">الاسم</th>
+                                        <th class="px-4 py-3">الفصيلة</th>
+                                        <th class="px-4 py-3">الهاتف</th>
+                                        <th class="px-4 py-3 text-center">حذف</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="admin-donors-tbody" class="divide-y divide-slate-100">
+                                    <!-- تُملأ ديناميكياً -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- التذييل (Footer) -->
+    <footer class="bg-slate-900 text-slate-300 mt-16 border-t-4 border-cra-red">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center">
+                            <svg viewBox="0 0 64 64" class="w-7 h-7" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M38 10C25.8497 10 16 19.8497 16 32C16 44.1503 25.8497 54 38 54C42.8 54 47.2 52.4 50.8 49.7C45.8 50.7 40.3 49.3 36.1 45.1C28.8 37.8 28.8 26.2 36.1 18.9C40.3 14.7 45.8 13.3 50.8 14.3C47.2 11.6 42.8 10 38 10Z" fill="#C8102E"/>
+                                <path d="M44 20C44 20 35 30.2 35 36.5C35 41.4706 39.0294 45.5 44 45.5C48.9706 45.5 53 41.4706 53 36.5C53 30.2 44 20 44 20Z" fill="#C8102E"/>
+                            </svg>
+                        </div>
+                        <h4 class="text-white font-extrabold text-lg">الهلال الأحمر الجزائري - فرندة</h4>
+                    </div>
+                    <p class="text-sm text-slate-400 leading-relaxed">
+                        منصة تطوعية تهدف إلى تسهيل عمليات التبرع بالدم في مدينة فرندة وضواحيها، وتوفير همزة وصل سريعة وموثوقة بين المتبرعين والمحتاجين للدم.
+                    </p>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold text-base mb-4">روابط سريعة</h4>
+                    <ul class="space-y-2.5 text-sm">
+                        <li><button onclick="switchTab('home')" class="hover:text-white transition flex items-center gap-2"><i class="fa-solid fa-chevron-left text-xs text-cra-red"></i> الرئيسية والنداءات العاجلة</button></li>
+                        <li class="admin-only !hidden"><button onclick="switchTab('donors')" class="hover:text-white transition flex items-center gap-2"><i class="fa-solid fa-chevron-left text-xs text-cra-red"></i> دليل المتبرعين</button></li>
+                        <li><button onclick="switchTab('register')" class="hover:text-white transition flex items-center gap-2"><i class="fa-solid fa-chevron-left text-xs text-cra-red"></i> التسجيل كمتبرع جديد</button></li>
+                        <li><button onclick="switchTab('awareness')" class="hover:text-white transition flex items-center gap-2"><i class="fa-solid fa-chevron-left text-xs text-cra-red"></i> شروط وفوائد التبرع بالدم</button></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-bold text-base mb-4">أرقام الطوارئ والتواصل</h4>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-cra-red"><i class="fa-solid fa-location-dot"></i></span>
+                            مقر الهلال الأحمر الجزائري - وسط مدينة فرندة، تيارت
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-cra-red"><i class="fa-solid fa-phone"></i></span>
+                            الحماية المدنية: <span class="font-bold text-white" dir="ltr">14 / 1021</span>
+                        </li>
+                        <li class="flex items-center gap-3">
+                            <span class="w-8 h-8 rounded-lg bg-slate-800 flex items-center justify-center text-cra-red"><i class="fa-solid fa-mobile-screen"></i></span>
+                            هاتف مكتب فرندة: <a href="tel:0670714542" class="font-bold text-white" dir="ltr">0670 71 45 42</a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="border-t border-slate-800 mt-10 pt-6 text-center text-xs text-slate-500">
+                © 2026 الهلال الأحمر الجزائري - اللجنة المحلية لفرندة. جميع الحقوق محفوظة.
+            </div>
+        </div>
+    </footer>
+
+    <!-- نافذة دخول الإدارة -->
+    <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <form id="login-form" class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <h3 class="text-xl font-black text-center text-slate-900">دخول الإدارة</h3>
+            <input type="text" id="login-user" required placeholder="البريد الإلكتروني أو اسم المستخدم" autocomplete="username" dir="ltr" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-bold text-right">
+            <input type="password" id="login-pass" required placeholder="كلمة السر" autocomplete="current-password" dir="ltr" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-bold text-right">
+            <button type="submit" class="w-full py-3 rounded-xl bg-cra-red hover:bg-cra-darkRed text-white font-bold">دخول</button>
+            <button type="button" onclick="closeLogin()" class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">إلغاء</button>
+        </form>
+    </div>
+
+    <!-- نافذة تأكيد الاستجابة لنداء (Modal) -->
+    <div id="respond-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl transform transition-all">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-2xl mx-auto mb-4">
+                <i class="fa-solid fa-hand-holding-heart"></i>
+            </div>
+            <h3 class="text-xl font-black text-center text-slate-900 mb-2">شكراً لمبادرتك الإنسانية!</h3>
+            <p id="respond-modal-text" class="text-sm text-slate-600 text-center mb-6 leading-relaxed"></p>
+            <div class="flex flex-col gap-2.5">
+                <a id="respond-call-btn" href="#" class="w-full py-3 rounded-xl bg-cra-red hover:bg-cra-darkRed text-white font-bold text-center flex items-center justify-center gap-2 transition">
+                    <i class="fa-solid fa-phone"></i> اتصال هاتفي مباشر
+                </a>
+                <a id="respond-wa-btn" href="#" target="_blank" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-center flex items-center justify-center gap-2 transition">
+                    <i class="fa-brands fa-whatsapp text-lg"></i> تواصل عبر واتساب
+                </a>
+                <button onclick="closeRespondModal()" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition mt-1">
+                    إغلاق
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ربط Firebase ومنطق التطبيق -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // المتغيرات العامة للبيانات
+        let allDonors = [];
+        let allAppeals = [];
+        let useFirebase = false;
+        let db = null;
+        let auth = null;
+        let stopDonors = null;
+
+        // الصق هنا إعدادات مشروع Firebase الخاص بالمكتب (كائن firebaseConfig)
+        const FIREBASE_CONFIG = null;
+
+        // تهيئة التطبيق وFirebase
+        function initApp() {
+            if (!FIREBASE_CONFIG) return startPreviewMode();
+            const app = initializeApp(FIREBASE_CONFIG);
+            db = getFirestore(app);
+            auth = getAuth(app);
+            useFirebase = true;
+            setupFirestoreListeners();
+            onAuthStateChanged(auth, async (user) => {
+                let ok = false;
+                if (user) {
+                    try { ok = (await getDoc(doc(db, 'admins', user.uid))).exists(); }
+                    catch (err) { console.error(err); }
+                    if (!ok) {
+                        showToast('هذا الحساب لا يملك صلاحية الإدارة', 'error');
+                        await signOut(auth);
+                    }
+                }
+                setAdmin(ok);
+            });
+        }
+
+        function startPreviewMode() {
+            document.getElementById('preview-banner').classList.remove('hidden');
+            refreshUI();
+        }
+
+        // النداءات للجميع، وقائمة المتبرعين للإدارة فقط
+        function setupFirestoreListeners() {
+            onSnapshot(collection(db, 'appeals'), (snapshot) => {
+                allAppeals = snapshot.docs.map(d => ({ ...d.data(), id: d.id }));
+                allAppeals.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                refreshUI();
+            }, (error) => {
+                console.error(error);
+                showToast('تعذر تحميل النداءات', 'error');
+            });
+        }
+
+        function watchDonors() {
+            stopDonors = onSnapshot(collection(db, 'donors'), (snapshot) => {
+                allDonors = snapshot.docs.map(d => ({ ...d.data(), id: d.id }));
+                allDonors.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                refreshUI();
+            }, (error) => {
+                console.error(error);
+                showToast('تعذر تحميل المتبرعين', 'error');
+            });
+        }
+
+        function setAdmin(value) {
+            isAdmin = value;
+            document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('!hidden', !value));
+            if (useFirebase) {
+                if (stopDonors) { stopDonors(); stopDonors = null; }
+                if (value) watchDonors();
+                else { allDonors = []; refreshUI(); }
+            }
+            if (value) { closeLogin(); switchTab('admin'); }
+        }
+
+        // تحديث جميع عناصر الواجهة
+        function refreshUI() {
+            updateStats();
+            renderAppeals();
+            renderDonors();
+            renderAdminTables();
+        }
+
+        // تحديث الإحصائيات الحية
+        function updateStats() {
+            document.getElementById('stat-total-donors').textContent = allDonors.length;
+            document.getElementById('stat-active-appeals').textContent = allAppeals.filter(a => a.status === 'active').length;
+            document.getElementById('stat-fulfilled-appeals').textContent = allAppeals.filter(a => a.status === 'fulfilled').length;
+        }
+
+        // المدة منذ آخر تبرع: 3 أشهر للرجال و4 أشهر للنساء
+        function isDonorAvailable(donor) {
+            if (!donor.lastDonation) return true;
+            const next = new Date(donor.lastDonation);
+            next.setMonth(next.getMonth() + (donor.gender === 'male' ? 3 : 4));
+            return Date.now() >= next.getTime();
+        }
+
+        // تنقية النصوص قبل عرضها
+        function esc(value) {
+            return String(value ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        // عرض بطاقات النداءات العاجلة
+        window.renderAppeals = function() {
+            const grid = document.getElementById('appeals-grid');
+            const filterBlood = document.getElementById('appeal-filter-blood').value;
+            
+            let activeAppeals = allAppeals.filter(a => a.status === 'active');
+            if (filterBlood !== 'all') {
+                activeAppeals = activeAppeals.filter(a => a.bloodType === filterBlood);
+            }
+
+            if (activeAppeals.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-3xl p-10 text-center border border-slate-200">
+                        <i class="fa-solid fa-circle-check text-4xl text-emerald-500 mb-3"></i>
+                        <h4 class="text-lg font-bold text-slate-800">لا توجد نداءات عاجلة حالياً لهذه الفصيلة</h4>
+                        <p class="text-sm text-slate-500 mt-1">تابعوا المنصة للاطلاع على النداءات الجديدة.</p>
+                    </div>`;
+                return;
+            }
+
+            grid.innerHTML = activeAppeals.map(appeal => {
+                const urgencyMap = {
+                    critical: { label: 'حرج جداً', classes: 'bg-red-100 text-cra-red border-red-200', cardPulse: 'urgent-pulse border-red-300' },
+                    high: { label: 'عاجل', classes: 'bg-amber-100 text-amber-700 border-amber-200', cardPulse: 'border-slate-200' },
+                    normal: { label: 'متوسط', classes: 'bg-blue-100 text-blue-700 border-blue-200', cardPulse: 'border-slate-200' }
+                };
+                const urg = urgencyMap[appeal.urgency] || urgencyMap.high;
+
+                return `
+                <div class="bg-white rounded-3xl p-6 shadow-sm border ${urg.cardPulse} flex flex-col justify-between transition hover:shadow-md">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-4">
+                            <div class="w-16 h-16 rounded-2xl bg-cra-red text-white flex flex-col items-center justify-center shadow-md shrink-0">
+                                <span class="text-2xl font-black leading-none" dir="ltr">${esc(appeal.bloodType)}</span>
+                                <span class="text-[10px] font-bold opacity-90 mt-0.5">فصيلة</span>
+                            </div>
+                            <span class="px-3 py-1 rounded-full text-xs font-extrabold border ${urg.classes}">
+                                ${urg.label}
+                            </span>
+                        </div>
+
+                        <h4 class="font-extrabold text-slate-900 text-base mb-2 flex items-center gap-2">
+                            <i class="fa-solid fa-hospital text-cra-red"></i>
+                            ${esc(appeal.hospital)}
+                        </h4>
+                        <p class="text-sm text-slate-600 mb-3 leading-relaxed">${esc(appeal.notes || 'حالة بحاجة للتبرع بالدم.')}</p>
+
+                        <div class="flex flex-wrap gap-2 mb-5 text-xs font-bold">
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">
+                                <i class="fa-solid fa-bag-shopping text-cra-red ml-1"></i>
+                                المطلوب: ${esc(appeal.bags)} أكياس
+                            </span>
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700" dir="ltr">
+                                ${esc(appeal.phone)}
+                            </span>
+                        </div>
+                    </div>
+
+                    <button data-id="${esc(appeal.id)}" onclick="openRespondModal(this.dataset.id)" class="w-full py-3 rounded-2xl bg-cra-red hover:bg-cra-darkRed text-white font-extrabold text-sm transition flex items-center justify-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-hand-holding-heart"></i>
+                        أنا متوفر للتبرع
+                    </button>
+                </div>`;
+            }).join('');
+        };
+
+        // عرض دليل المتبرعين
+        window.renderDonors = function() {
+            const grid = document.getElementById('donors-grid');
+            const filterBlood = document.getElementById('donor-filter-blood').value;
+            const filterArea = document.getElementById('donor-filter-area').value.trim().toLowerCase();
+            const filterStatus = document.getElementById('donor-filter-status').value;
+
+            const filtered = allDonors.filter(d => {
+                const available = isDonorAvailable(d);
+                if (filterBlood !== 'all' && d.bloodType !== filterBlood) return false;
+                if (filterArea && !(d.area || '').toLowerCase().includes(filterArea)) return false;
+                if (filterStatus === 'available' && !available) return false;
+                if (filterStatus === 'recent' && available) return false;
+                return true;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-white rounded-3xl p-10 text-center border border-slate-200">
+                        <i class="fa-solid fa-magnifying-glass text-3xl text-slate-300 mb-3"></i>
+                        <h4 class="font-bold text-slate-700">لا يوجد متبرعون يطابقون بحثك</h4>
+                    </div>`;
+                return;
+            }
+
+            grid.innerHTML = filtered.map(donor => {
+                const available = isDonorAvailable(donor);
+                const cleanPhone = (donor.phone || '').replace(/\D/g, '');
+                const waPhone = cleanPhone.startsWith('0') ? '213' + cleanPhone.substring(1) : cleanPhone;
+
+                return `
+                <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-200 flex flex-col justify-between gap-4 hover:border-red-200 transition">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-xl bg-cra-lightRed text-cra-red font-black text-lg flex items-center justify-center border border-red-100 shrink-0" dir="ltr">
+                                ${esc(donor.bloodType)}
+                            </div>
+                            <div>
+                                <h4 class="font-extrabold text-slate-900 text-sm sm:text-base">${esc(donor.name)}</h4>
+                                <p class="text-xs text-slate-500 font-semibold mt-0.5 flex items-center gap-1">
+                                    <i class="fa-solid fa-location-dot text-cra-red"></i> ${esc(donor.area)}
+                                </p>
+                            </div>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 ${available ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">
+                            ${available ? 'متاح للتبرع' : 'تبرع مؤخراً'}
+                        </span>
+                    </div>
+
+                    <div class="flex gap-2 pt-2 border-t border-slate-100">
+                        <a href="tel:${esc(donor.phone)}" class="flex-1 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                            <i class="fa-solid fa-phone"></i> اتصال
+                        </a>
+                        <a href="https://wa.me/${waPhone}?text=${encodeURIComponent('السلام عليكم، نتواصل معك عبر منصة الهلال الأحمر الجزائري بفرندة بخصوص التبرع بالدم فصيلة ' + donor.bloodType)}" target="_blank" class="flex-1 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition">
+                            <i class="fa-brands fa-whatsapp text-sm"></i> واتساب
+                        </a>
+                    </div>
+                </div>`;
+            }).join('');
+        };
+
+        // عرض جداول لوحة الإدارة
+        function renderAdminTables() {
+            document.getElementById('admin-appeals-count').textContent = allAppeals.length;
+            document.getElementById('admin-donors-count').textContent = allDonors.length;
+
+            const appealsTbody = document.getElementById('admin-appeals-tbody');
+            appealsTbody.innerHTML = allAppeals.map(a => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 font-black text-cra-red" dir="ltr">${esc(a.bloodType)}</td>
+                    <td class="px-4 py-3 text-xs font-semibold text-slate-700">${esc(a.hospital)}</td>
+                    <td class="px-4 py-3">
+                        <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${a.status === 'active' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}">
+                            ${a.status === 'active' ? 'نشط' : 'تمت تلبيته'}
+                        </span>
+                    </td>
+                    <td class="px-4 py-3 flex items-center justify-center gap-2">
+                        ${a.status === 'active' ? `
+                            <button data-id="${esc(a.id)}" onclick="markAppealFulfilled(this.dataset.id)" title="تأكيد التلبية" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">
+                                <i class="fa-solid fa-check"></i> إغلاق
+                            </button>
+                        ` : ''}
+                        <button data-id="${esc(a.id)}" onclick="deleteAppeal(this.dataset.id)" title="حذف النداء" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-cra-red text-xs font-bold transition">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+
+            const donorsTbody = document.getElementById('admin-donors-tbody');
+            donorsTbody.innerHTML = allDonors.map(d => `
+                <tr class="hover:bg-slate-50">
+                    <td class="px-4 py-3 font-bold text-slate-800">${esc(d.name)}</td>
+                    <td class="px-4 py-3 font-black text-cra-red" dir="ltr">${esc(d.bloodType)}</td>
+                    <td class="px-4 py-3 text-xs font-semibold text-slate-600" dir="ltr">${esc(d.phone)}</td>
+                    <td class="px-4 py-3 text-center">
+                        <button data-id="${esc(d.id)}" onclick="deleteDonor(this.dataset.id)" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-cra-red text-xs font-bold transition">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        document.getElementById('reg-last-donation').max = new Date().toLocaleDateString('en-CA');
+
+        // إرسال نموذج متبرع جديد
+        document.getElementById('donor-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btn-submit-donor');
+            btn.disabled = true;
+
+            const newDonor = {
+                name: document.getElementById('reg-name').value.trim(),
+                bloodType: document.getElementById('reg-blood').value,
+                gender: document.getElementById('reg-gender').value,
+                phone: document.getElementById('reg-phone').value.trim(),
+                area: document.getElementById('reg-area').value.trim(),
+                lastDonation: document.getElementById('reg-last-donation').value,
+                createdAt: Date.now()
+            };
+
+            try {
+                if (useFirebase) {
+                    await addDoc(collection(db, 'donors'), newDonor);
+                } else {
+                    allDonors.unshift({ id: 'd_' + Date.now(), ...newDonor });
+                    refreshUI();
+                }
+                e.target.reset();
+                showToast(useFirebase ? 'تم تسجيلك بنجاح كمتبرع! جزاك الله خيراً.' : 'معاينة فقط: لم يُحفظ التسجيل.', useFirebase ? 'success' : 'info');
+                switchTab('home');
+            } catch (err) {
+                console.error(err);
+                showToast('حدث خطأ أثناء حفظ البيانات', 'error');
+            } finally {
+                btn.disabled = false;
+            }
+        });
+
+        // إرسال نموذج نداء عاجل جديد (لوحة الإدارة)
+        document.getElementById('appeal-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const newAppeal = {
+                bloodType: document.getElementById('adm-blood').value,
+                bags: parseInt(document.getElementById('adm-bags').value, 10) || 1,
+                hospital: document.getElementById('adm-hospital').value.trim(),
+                urgency: document.getElementById('adm-urgency').value,
+                phone: document.getElementById('adm-phone').value.trim(),
+                notes: document.getElementById('adm-notes').value.trim(),
+                status: 'active',
+                createdAt: Date.now()
+            };
+
+            try {
+                if (useFirebase) {
+                    await addDoc(collection(db, 'appeals'), newAppeal);
+                } else {
+                    allAppeals.unshift({ id: 'a_' + Date.now(), ...newAppeal });
+                    refreshUI();
+                }
+                e.target.reset();
+                document.getElementById('adm-hospital').value = 'المؤسسة العمومية الاستشفائية بفرندة';
+                showToast(useFirebase ? 'تم نشر النداء العاجل بنجاح!' : 'معاينة فقط: لم يُنشر النداء للآخرين.', useFirebase ? 'success' : 'info');
+            } catch (err) {
+                console.error(err);
+                showToast('حدث خطأ أثناء نشر النداء', 'error');
+            }
+        });
+
+        // إغلاق/تلبية نداء
+        window.markAppealFulfilled = async function(id) {
+            try {
+                if (useFirebase) {
+                    await updateDoc(doc(db, 'appeals', id), { status: 'fulfilled' });
+                } else {
+                    const item = allAppeals.find(a => a.id === id);
+                    if (item) item.status = 'fulfilled';
+                    refreshUI();
+                }
+                showToast('تم إغلاق النداء وتحديث الحالة كـ "تمت تلبيته"', 'success');
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        // حذف نداء
+        window.deleteAppeal = async function(id) {
+            try {
+                if (useFirebase) {
+                    await deleteDoc(doc(db, 'appeals', id));
+                } else {
+                    allAppeals = allAppeals.filter(a => a.id !== id);
+                    refreshUI();
+                }
+                showToast('تم حذف النداء', 'info');
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        // حذف متبرع
+        window.deleteDonor = async function(id) {
+            try {
+                if (useFirebase) {
+                    await deleteDoc(doc(db, 'donors', id));
+                } else {
+                    allDonors = allDonors.filter(d => d.id !== id);
+                    refreshUI();
+                }
+                showToast('تم حذف المتبرع من القائمة', 'info');
+            } catch (err) {
+                console.error(err);
+            }
+        };
+
+        // دخول الإدارة (حاجز في المتصفح فقط، وليس حماية لقاعدة البيانات)
+        const ADMIN_HASH = '2866220e1679e4fa68262b6ffa8327e77280adf57895dc67536ebf1cfa276bf4';
+        let isAdmin = false;
+
+        function openLogin() {
+            document.getElementById('login-modal').classList.replace('hidden', 'flex');
+        }
+        window.closeLogin = function() {
+            document.getElementById('login-form').reset();
+            document.getElementById('login-modal').classList.replace('flex', 'hidden');
+        };
+        window.logoutAdmin = async function() {
+            if (useFirebase) await signOut(auth);
+            else setAdmin(false);
+            switchTab('home');
+        };
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (useFirebase) {
+                try {
+                    await signInWithEmailAndPassword(auth, document.getElementById('login-user').value.trim(), document.getElementById('login-pass').value);
+                } catch (err) {
+                    showToast('البريد أو كلمة السر غير صحيحة', 'error');
+                }
+                return;
+            }
+            const text = document.getElementById('login-user').value.trim() + ':' + document.getElementById('login-pass').value;
+            const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+            const hex = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
+            if (hex !== ADMIN_HASH) return showToast('اسم المستخدم أو كلمة السر غير صحيحة', 'error');
+            setAdmin(true);
+        });
+
+        // التنقل بين التبويبات
+        window.switchTab = function(tabName) {
+            if ((tabName === 'admin' || tabName === 'donors') && !isAdmin) return openLogin();
+            document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+            const target = document.getElementById('tab-' + tabName);
+            if (target) target.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('tab-active'));
+            const activeBtn = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
+            if (activeBtn) activeBtn.classList.add('tab-active');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        // قائمة الهواتف
+        window.toggleMobileMenu = function() {
+            const menu = document.getElementById('mobile-menu');
+            const icon = document.getElementById('mobile-menu-icon');
+            menu.classList.toggle('hidden');
+            icon.classList.toggle('fa-bars');
+            icon.classList.toggle('fa-xmark');
+        };
+
+        // نافذة الاستجابة للنداء
+        window.openRespondModal = function(id) {
+            const appeal = allAppeals.find(a => a.id === id);
+            if (!appeal) return;
+            const { bloodType, hospital, phone } = appeal;
+            const modal = document.getElementById('respond-modal');
+            const text = document.getElementById('respond-modal-text');
+            const callBtn = document.getElementById('respond-call-btn');
+            const waBtn = document.getElementById('respond-wa-btn');
+
+            text.textContent = `أنت على وشك الاستجابة لنداء فصيلة (${bloodType}) في ${hospital}. يرجى التواصل مباشرة مع المسؤول عبر الهاتف أو واتساب لتنسيق التبرع.`;
+            callBtn.href = `tel:${phone}`;
+            const cleanPhone = phone.replace(/\D/g, '');
+            const waPhone = cleanPhone.startsWith('0') ? '213' + cleanPhone.substring(1) : cleanPhone;
+            waBtn.href = `https://wa.me/${waPhone}?text=${encodeURIComponent(`السلام عليكم، أنا متوفر للتبرع بالدم فصيلة (${bloodType}) استجابةً للنداء في ${hospital}.`)}`;
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        };
+
+        window.closeRespondModal = function() {
+            const modal = document.getElementById('respond-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        };
+
+        // نظام الإشعارات العائمة (Toast)
+        window.showToast = function(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-emerald-600 text-white',
+                error: 'bg-cra-red text-white',
+                info: 'bg-slate-800 text-white'
+            };
+            const icons = {
+                success: 'fa-circle-check',
+                error: 'fa-circle-exclamation',
+                info: 'fa-circle-info'
+            };
+            toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl shadow-xl text-sm font-bold transform transition-all duration-300 translate-y-2 opacity-0 ${colors[type] || colors.info}`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info} text-base"></i><span>${message}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        };
+
+        // تشغيل التطبيق عند التحميل
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
