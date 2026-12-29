@@ -617,9 +617,15 @@
     <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
         <form id="login-form" class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
             <h3 class="text-xl font-black text-center text-slate-900">دخول الإدارة</h3>
-            <input type="text" id="login-user" required placeholder="البريد الإلكتروني أو اسم المستخدم" autocomplete="username" dir="ltr" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-bold text-right">
-            <input type="password" id="login-pass" required placeholder="كلمة السر" autocomplete="current-password" dir="ltr" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-bold text-right">
-            <button type="submit" class="w-full py-3 rounded-xl bg-cra-red hover:bg-cra-darkRed text-white font-bold">دخول</button>
+            <div id="password-login-fields" class="space-y-4">
+                <input type="text" id="login-user" required placeholder="البريد الإلكتروني أو اسم المستخدم" autocomplete="username" dir="ltr" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-bold text-right">
+                <input type="password" id="login-pass" required placeholder="كلمة السر" autocomplete="current-password" dir="ltr" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-bold text-right">
+                <button type="submit" class="w-full py-3 rounded-xl bg-cra-red hover:bg-cra-darkRed text-white font-bold">دخول</button>
+            </div>
+            <button type="button" id="google-login-button" class="!hidden w-full py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 font-bold flex items-center justify-center gap-2">
+                <i class="fa-brands fa-google text-cra-red"></i>
+                الدخول باستخدام Google
+            </button>
             <button type="button" onclick="closeLogin()" class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">إلغاء</button>
         </form>
     </div>
@@ -649,7 +655,7 @@
     <!-- ربط Firebase ومنطق التطبيق -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, GoogleAuthProvider, signInWithEmailAndPassword, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // المتغيرات العامة للبيانات
@@ -668,9 +674,14 @@
             messagingSenderId: "855349529515",
             appId: "1:855349529515:web:2124f0affe956f96ef20ee"
         };
+        const FIREBASE_HOSTING_DOMAINS = new Set(['cra-frenda.web.app', 'cra-frenda.firebaseapp.com']);
 
         // تهيئة التطبيق وFirebase
         function initApp() {
+            const useGoogleSignIn = FIREBASE_HOSTING_DOMAINS.has(window.location.hostname);
+            document.getElementById('password-login-fields').classList.toggle('hidden', useGoogleSignIn);
+            document.getElementById('google-login-button').classList.toggle('!hidden', !useGoogleSignIn);
+
             if (!FIREBASE_CONFIG) return startPreviewMode();
             const app = initializeApp(FIREBASE_CONFIG);
             db = getFirestore(app);
@@ -1071,6 +1082,14 @@
             const hex = [...new Uint8Array(digest)].map(b => b.toString(16).padStart(2, '0')).join('');
             if (hex !== ADMIN_HASH) return showToast('اسم المستخدم أو كلمة السر غير صحيحة', 'error');
             setAdmin(true);
+        });
+        document.getElementById('google-login-button').addEventListener('click', async () => {
+            try {
+                await signInWithPopup(auth, new GoogleAuthProvider());
+            } catch (error) {
+                console.error(error);
+                showToast('تعذر تسجيل الدخول باستخدام Google', 'error');
+            }
         });
 
         // التنقل بين التبويبات
