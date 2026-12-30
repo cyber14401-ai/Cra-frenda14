@@ -98,7 +98,7 @@
                 <!-- قائمة التنقل لسطح المكتب -->
                 <nav class="hidden md:flex items-center gap-6">
                     <button onclick="switchTab('home')" data-tab="home" class="nav-btn py-2 text-sm font-semibold text-slate-600 hover:text-cra-red transition tab-active">الرئيسية والنداءات</button>
-                    <button onclick="switchTab('donors')" data-tab="donors" class="admin-only !hidden nav-btn py-2 text-sm font-semibold text-slate-600 hover:text-cra-red transition">دليل المتبرعين</button>
+                    <button onclick="switchTab('donors')" data-tab="donors" class="admin-only permission-donors !hidden nav-btn py-2 text-sm font-semibold text-slate-600 hover:text-cra-red transition">دليل المتبرعين</button>
                     <button onclick="switchTab('register')" data-tab="register" class="nav-btn py-2 text-sm font-semibold text-slate-600 hover:text-cra-red transition">سجل كمتبرع</button>
                     <button onclick="switchTab('awareness')" data-tab="awareness" class="nav-btn py-2 text-sm font-semibold text-slate-600 hover:text-cra-red transition">إرشادات التبرع</button>
                     <button onclick="switchTab('admin')" data-tab="admin" class="nav-btn mr-2 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-bold transition flex items-center gap-2">
@@ -119,7 +119,7 @@
             <button onclick="switchTab('home'); toggleMobileMenu()" class="w-full text-right px-4 py-3 rounded-xl hover:bg-cra-lightRed font-semibold text-slate-700 flex items-center gap-3">
                 <i class="fa-solid fa-house text-cra-red w-5"></i> الرئيسية والنداءات العاجلة
             </button>
-            <button onclick="switchTab('donors'); toggleMobileMenu()" class="admin-only !hidden w-full text-right px-4 py-3 rounded-xl hover:bg-cra-lightRed font-semibold text-slate-700 flex items-center gap-3">
+            <button onclick="switchTab('donors'); toggleMobileMenu()" class="admin-only permission-donors !hidden w-full text-right px-4 py-3 rounded-xl hover:bg-cra-lightRed font-semibold text-slate-700 flex items-center gap-3">
                 <i class="fa-solid fa-users text-cra-red w-5"></i> دليل المتبرعين
             </button>
             <button onclick="switchTab('register'); toggleMobileMenu()" class="w-full text-right px-4 py-3 rounded-xl hover:bg-cra-lightRed font-semibold text-slate-700 flex items-center gap-3">
@@ -186,7 +186,7 @@
             <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 relative z-20">
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
                     <!-- إجمالي المتبرعين -->
-                    <div class="admin-only !hidden bg-white rounded-2xl p-6 shadow-md border border-slate-100 flex items-center gap-4">
+                    <div class="admin-only permission-donors !hidden bg-white rounded-2xl p-6 shadow-md border border-slate-100 flex items-center gap-4">
                         <div class="w-14 h-14 rounded-2xl bg-cra-lightRed text-cra-red flex items-center justify-center text-2xl shrink-0">
                             <i class="fa-solid fa-users"></i>
                         </div>
@@ -445,7 +445,7 @@
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
                 <!-- نموذج إضافة نداء عاجل جديد -->
-                <div class="lg:col-span-5">
+                <div class="permission-appeals !hidden lg:col-span-5">
                     <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden sticky top-24">
                         <div class="bg-slate-900 text-white px-6 py-4">
                             <h3 class="font-bold text-lg flex items-center gap-2">
@@ -510,7 +510,7 @@
                 <!-- إدارة النداءات الحالية وقائمة المتبرعين -->
                 <div class="lg:col-span-7 space-y-8">
                     <!-- جدول إدارة النداءات -->
-                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="permission-appeals !hidden bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
                         <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                             <h3 class="font-bold text-slate-900">إدارة النداءات المسجلة</h3>
                             <span id="admin-appeals-count" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">0</span>
@@ -533,7 +533,7 @@
                     </div>
 
                     <!-- جدول إدارة المتبرعين -->
-                    <div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                    <div class="permission-donors !hidden bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
                         <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
                             <h3 class="font-bold text-slate-900">إدارة قائمة المتبرعين</h3>
                             <span id="admin-donors-count" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600">0</span>
@@ -552,6 +552,16 @@
                                     <!-- تُملأ ديناميكياً -->
                                 </tbody>
                             </table>
+                        </div>
+                    </div>
+
+                    <div id="member-management-panel" class="permission-members !hidden bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                        <div class="px-6 py-4 border-b border-slate-100">
+                            <h3 class="font-bold text-slate-900">طلبات عضوية الموقع</h3>
+                            <p class="text-xs text-slate-500 mt-1">راجع الطلب واختر أقل الصلاحيات المطلوبة قبل الموافقة.</p>
+                        </div>
+                        <div id="member-requests-list" class="divide-y divide-slate-100 p-4">
+                            <p class="text-sm text-slate-500 text-center py-4">لا توجد طلبات عضوية.</p>
                         </div>
                     </div>
                 </div>
@@ -583,7 +593,7 @@
                     <h4 class="text-white font-bold text-base mb-4">روابط سريعة</h4>
                     <ul class="space-y-2.5 text-sm">
                         <li><button onclick="switchTab('home')" class="hover:text-white transition flex items-center gap-2"><i class="fa-solid fa-chevron-left text-xs text-cra-red"></i> الرئيسية والنداءات العاجلة</button></li>
-                        <li class="admin-only !hidden"><button onclick="switchTab('donors')" class="hover:text-white transition flex items-center gap-2"><i class="fa-solid fa-chevron-left text-xs text-cra-red"></i> دليل المتبرعين</button></li>
+                        <li class="admin-only permission-donors !hidden"><button onclick="switchTab('donors')" class="hover:text-white transition flex items-center gap-2"><i class="fa-solid fa-chevron-left text-xs text-cra-red"></i> دليل المتبرعين</button></li>
                         <li><button onclick="switchTab('register')" class="hover:text-white transition flex items-center gap-2"><i class="fa-solid fa-chevron-left text-xs text-cra-red"></i> التسجيل كمتبرع جديد</button></li>
                         <li><button onclick="switchTab('awareness')" class="hover:text-white transition flex items-center gap-2"><i class="fa-solid fa-chevron-left text-xs text-cra-red"></i> شروط وفوائد التبرع بالدم</button></li>
                     </ul>
@@ -618,8 +628,15 @@
         <form id="login-form" class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
             <h3 class="text-xl font-black text-center text-slate-900">دخول الإدارة</h3>
             <input type="email" id="login-user" required placeholder="اسم المستخدم (البريد الإلكتروني المسجل)" autocomplete="username" dir="ltr" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-bold text-right">
-            <input type="password" id="login-pass" required placeholder="كلمة المرور" autocomplete="current-password" dir="ltr" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-bold text-right">
-            <button type="submit" class="w-full py-3 rounded-xl bg-cra-red hover:bg-cra-darkRed text-white font-bold">دخول</button>
+            <input type="password" id="login-pass" required minlength="8" placeholder="كلمة المرور (8 أحرف على الأقل)" autocomplete="current-password" dir="ltr" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-bold text-right">
+            <div id="member-registration-fields" class="hidden space-y-3">
+                <input type="text" id="member-name" placeholder="الاسم الكامل" autocomplete="name" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-bold">
+                <p class="text-xs text-amber-700 bg-amber-50 rounded-xl p-3">سيُنشأ الحساب بحالة معلّقة، ولن يدخل لوحة الإدارة حتى يوافق مسؤول ويحدد الصلاحيات.</p>
+            </div>
+            <p id="member-auth-notice" class="hidden text-sm text-amber-700 bg-amber-50 rounded-xl p-3"></p>
+            <button type="submit" id="login-submit-button" class="w-full py-3 rounded-xl bg-cra-red hover:bg-cra-darkRed text-white font-bold">دخول</button>
+            <button type="button" id="toggle-member-registration" class="w-full py-2 text-sm font-bold text-cra-red">طلب عضوية جديدة</button>
+            <button type="button" id="member-signout-button" class="hidden w-full py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">تسجيل الخروج من الحساب</button>
             <button type="button" onclick="closeLogin()" class="w-full py-2.5 rounded-xl bg-slate-100 text-slate-700 font-bold text-sm">إلغاء</button>
         </form>
     </div>
@@ -649,8 +666,8 @@
     <!-- ربط Firebase ومنطق التطبيق -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // المتغيرات العامة للبيانات
         let allDonors = [];
@@ -659,6 +676,15 @@
         let db = null;
         let auth = null;
         let stopDonors = null;
+        let stopMember = null;
+        let stopMemberRequests = null;
+        let memberPermissions = new Set();
+        let memberStatus = null;
+        let isLegacyAdmin = false;
+        let memberRequests = [];
+        let registeringMember = false;
+        let isRegistering = false;
+        let lastMembershipNotice = null;
 
         const FIREBASE_CONFIG = {
             apiKey: "AIzaSyDzp55C5eiWAxtk4PLClLaQqxKCLxs77EI",
@@ -677,16 +703,54 @@
             useFirebase = true;
             setupFirestoreListeners();
             onAuthStateChanged(auth, async (user) => {
-                let ok = false;
-                if (user) {
-                    try { ok = (await getDoc(doc(db, 'admins', user.uid))).exists(); }
-                    catch (err) { console.error(err); }
-                    if (!ok) {
-                        showToast('هذا الحساب لا يملك صلاحية الإدارة', 'error');
-                        await signOut(auth);
-                    }
+                if (stopMember) { stopMember(); stopMember = null; }
+                if (stopMemberRequests) { stopMemberRequests(); stopMemberRequests = null; }
+                if (stopDonors) { stopDonors(); stopDonors = null; }
+                memberRequests = [];
+                memberPermissions = new Set();
+                memberStatus = null;
+                isLegacyAdmin = false;
+                lastMembershipNotice = null;
+
+                if (!user) {
+                    updateAdminAccess();
+                    setMemberAuthNotice('');
+                    return;
                 }
-                setAdmin(ok);
+
+                try {
+                    const legacyAdmin = await getDoc(doc(db, 'admins', user.uid));
+                    if (auth.currentUser?.uid !== user.uid) return;
+                    if (legacyAdmin.exists()) {
+                        isLegacyAdmin = true;
+                        memberStatus = 'approved';
+                        memberPermissions = new Set(['appeals', 'donors', 'members', 'full']);
+                        updateAdminAccess();
+                        return;
+                    }
+
+                    stopMember = onSnapshot(doc(db, 'members', user.uid), (snapshot) => {
+                        if (auth.currentUser?.uid !== user.uid) return;
+                        const member = snapshot.exists() ? snapshot.data() : null;
+                        memberStatus = member?.status || 'unregistered';
+                        memberPermissions = new Set(member?.status === 'approved' ? (member.permissions || []) : []);
+                        updateAdminAccess();
+                        updateMemberStatusNotice(user);
+                    }, (error) => {
+                        if (auth.currentUser?.uid !== user.uid) return;
+                        console.error(error);
+                        memberStatus = 'error';
+                        memberPermissions = new Set();
+                        updateAdminAccess();
+                        showToast('تعذر التحقق من حالة العضوية', 'error');
+                    });
+                } catch (error) {
+                    if (auth.currentUser?.uid !== user.uid) return;
+                    console.error(error);
+                    memberStatus = 'error';
+                    updateAdminAccess();
+                    showToast('تعذر التحقق من صلاحيات الحساب', 'error');
+                }
             });
         }
 
@@ -708,25 +772,104 @@
         }
 
         function watchDonors() {
+            const uid = auth.currentUser?.uid;
             stopDonors = onSnapshot(collection(db, 'donors'), (snapshot) => {
+                if (auth.currentUser?.uid !== uid || !can('donors')) return;
                 allDonors = snapshot.docs.map(d => ({ ...d.data(), id: d.id }));
                 allDonors.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
                 refreshUI();
             }, (error) => {
+                if (auth.currentUser?.uid !== uid || !can('donors')) return;
                 console.error(error);
                 showToast('تعذر تحميل المتبرعين', 'error');
             });
         }
 
-        function setAdmin(value) {
-            isAdmin = value;
-            document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('!hidden', !value));
-            if (useFirebase) {
+        function can(permission) {
+            return isLegacyAdmin || (memberStatus === 'approved' && (memberPermissions.has(permission) || memberPermissions.has('full')));
+        }
+
+        function watchMemberRequests() {
+            const uid = auth.currentUser?.uid;
+            stopMemberRequests = onSnapshot(collection(db, 'members'), (snapshot) => {
+                if (auth.currentUser?.uid !== uid || !can('members')) return;
+                memberRequests = snapshot.docs.map(d => ({ ...d.data(), id: d.id }));
+                memberRequests.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+                renderAdminTables();
+            }, (error) => {
+                if (auth.currentUser?.uid !== uid || !can('members')) return;
+                console.error(error);
+                showToast('تعذر تحميل طلبات العضوية', 'error');
+            });
+        }
+
+        function updateAdminAccess() {
+            const hasAdminAccess = isLegacyAdmin || (memberStatus === 'approved' && memberPermissions.size > 0);
+            isAdmin = hasAdminAccess;
+            document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('!hidden', !hasAdminAccess));
+            document.querySelectorAll('.permission-appeals').forEach(el => el.classList.toggle('!hidden', !can('appeals')));
+            document.querySelectorAll('.permission-donors').forEach(el => el.classList.toggle('!hidden', !can('donors')));
+            document.querySelectorAll('.permission-members').forEach(el => el.classList.toggle('!hidden', !can('members')));
+
+            if (useFirebase && can('donors') && !stopDonors) watchDonors();
+            if (useFirebase && !can('donors')) {
                 if (stopDonors) { stopDonors(); stopDonors = null; }
-                if (value) watchDonors();
-                else { allDonors = []; refreshUI(); }
+                allDonors = [];
             }
-            if (value) { closeLogin(); switchTab('admin'); }
+            if (useFirebase && can('members') && !stopMemberRequests) watchMemberRequests();
+            if (useFirebase && !can('members')) {
+                if (stopMemberRequests) { stopMemberRequests(); stopMemberRequests = null; }
+                memberRequests = [];
+            }
+
+            refreshUI();
+            if (hasAdminAccess) {
+                setMemberAuthNotice('');
+                closeLogin();
+                switchTab('admin');
+            } else if (!document.getElementById('tab-admin').classList.contains('hidden')) {
+                switchTab('home');
+            }
+        }
+
+        function setMemberAuthNotice(message) {
+            const notice = document.getElementById('member-auth-notice');
+            notice.textContent = message;
+            notice.classList.toggle('hidden', !message);
+        }
+
+        function updateMemberStatusNotice(user) {
+            if (registeringMember) return;
+            const messages = {
+                pending: 'تم استلام طلب العضوية وهو قيد مراجعة المسؤول.',
+                rejected: 'لم تتم الموافقة على طلب العضوية. تواصل مع مسؤول الموقع.',
+                unregistered: 'هذا الحساب لا يملك طلب عضوية. يمكنك إرسال طلب جديد.',
+                error: 'تعذر التحقق من حالة العضوية. حاول مرة أخرى لاحقاً.'
+            };
+            const message = messages[memberStatus] || '';
+            if (message && message !== lastMembershipNotice) showToast(message, memberStatus === 'pending' ? 'info' : 'error');
+            lastMembershipNotice = message;
+            setMemberAuthNotice(message);
+            document.getElementById('member-signout-button').classList.toggle('hidden', !user);
+            document.getElementById('toggle-member-registration').classList.toggle('hidden', Boolean(user && memberStatus !== 'unregistered'));
+            if (user && memberStatus !== 'unregistered') {
+                isRegistering = false;
+            }
+            updateRegistrationForm();
+        }
+
+        function updateRegistrationForm() {
+            const retryingMembership = Boolean(isRegistering && auth?.currentUser);
+            document.getElementById('member-registration-fields').classList.toggle('hidden', !isRegistering);
+            document.getElementById('login-submit-button').textContent = isRegistering ? 'إرسال طلب العضوية' : 'دخول';
+            document.getElementById('toggle-member-registration').textContent = isRegistering ? 'العودة إلى تسجيل الدخول' : 'طلب عضوية جديدة';
+            document.getElementById('member-name').required = isRegistering;
+            document.getElementById('login-user').required = true;
+            document.getElementById('login-pass').required = !retryingMembership;
+            document.getElementById('login-pass').classList.toggle('hidden', retryingMembership);
+            const emailInput = document.getElementById('login-user');
+            emailInput.disabled = retryingMembership;
+            if (retryingMembership) emailInput.value = auth.currentUser.email || '';
         }
 
         // تحديث جميع عناصر الواجهة
@@ -900,14 +1043,14 @@
                         </span>
                     </td>
                     <td class="px-4 py-3 flex items-center justify-center gap-2">
-                        ${a.status === 'active' ? `
+                        ${can('appeals') && a.status === 'active' ? `
                             <button data-id="${esc(a.id)}" onclick="markAppealFulfilled(this.dataset.id)" title="تأكيد التلبية" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">
                                 <i class="fa-solid fa-check"></i> إغلاق
                             </button>
                         ` : ''}
-                        <button data-id="${esc(a.id)}" onclick="deleteAppeal(this.dataset.id)" title="حذف النداء" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-cra-red text-xs font-bold transition">
+                        ${can('appeals') ? `<button data-id="${esc(a.id)}" onclick="deleteAppeal(this.dataset.id)" title="حذف النداء" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-cra-red text-xs font-bold transition">
                             <i class="fa-solid fa-trash"></i>
-                        </button>
+                        </button>` : ''}
                     </td>
                 </tr>
             `).join('');
@@ -919,13 +1062,82 @@
                     <td class="px-4 py-3 font-black text-cra-red" dir="ltr">${esc(d.bloodType)}</td>
                     <td class="px-4 py-3 text-xs font-semibold text-slate-600" dir="ltr">${esc(d.phone)}</td>
                     <td class="px-4 py-3 text-center">
-                        <button data-id="${esc(d.id)}" onclick="deleteDonor(this.dataset.id)" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-cra-red text-xs font-bold transition">
+                        ${can('donors') ? `<button data-id="${esc(d.id)}" onclick="deleteDonor(this.dataset.id)" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-cra-red text-xs font-bold transition">
                             <i class="fa-solid fa-trash"></i>
-                        </button>
+                        </button>` : ''}
                     </td>
                 </tr>
             `).join('');
+
+            const requestsList = document.getElementById('member-requests-list');
+            if (!requestsList) return;
+            if (memberRequests.length === 0) {
+                requestsList.innerHTML = '<p class="text-sm text-slate-500 text-center py-4">لا توجد طلبات عضوية.</p>';
+                return;
+            }
+            const roleOptions = [
+                ['appeals', 'إدارة النداءات'],
+                ['donors', 'إدارة المتبرعين'],
+                ['members', 'إدارة الأعضاء'],
+                ['full', 'صلاحية كاملة']
+            ];
+            requestsList.innerHTML = memberRequests.map(member => {
+                const status = {
+                    pending: ['معلّق', 'bg-amber-100 text-amber-700'],
+                    approved: ['مقبول', 'bg-emerald-100 text-emerald-700'],
+                    rejected: ['مرفوض', 'bg-red-100 text-red-700']
+                }[member.status] || ['غير معروف', 'bg-slate-100 text-slate-600'];
+                const canGrantFull = isLegacyAdmin || memberPermissions.has('full');
+                const roles = roleOptions.filter(([key]) => key !== 'full' || canGrantFull).map(([key, label]) => `
+                    <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700">
+                        <input type="checkbox" class="member-permission accent-red-700" value="${key}" ${Array.isArray(member.permissions) && member.permissions.includes(key) ? 'checked' : ''}>
+                        ${label}
+                    </label>
+                `).join('');
+                return `
+                    <article data-member-id="${esc(member.id)}" class="py-4 first:pt-0 last:pb-0 space-y-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h4 class="font-bold text-slate-900">${esc(member.displayName || 'عضو')}</h4>
+                                <p class="text-xs text-slate-500" dir="ltr">${esc(member.email)}</p>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-full text-xs font-bold ${status[1]}">${status[0]}</span>
+                        </div>
+                        <div class="flex flex-wrap gap-x-4 gap-y-2">${roles}</div>
+                        <div class="flex flex-wrap gap-2">
+                            <button type="button" onclick="reviewMember(this, 'approved')" class="px-3 py-2 rounded-lg bg-emerald-600 text-white text-xs font-bold">موافقة وحفظ الصلاحيات</button>
+                            <button type="button" onclick="reviewMember(this, 'rejected')" class="px-3 py-2 rounded-lg bg-red-50 text-red-700 text-xs font-bold">رفض / سحب الصلاحية</button>
+                        </div>
+                    </article>
+                `;
+            }).join('');
         }
+
+        window.reviewMember = async function(button, status) {
+            if (!can('members')) {
+                showToast('لا تملك صلاحية إدارة الأعضاء', 'error');
+                return;
+            }
+            const card = button.closest('[data-member-id]');
+            if (!card || card.dataset.memberId === auth.currentUser?.uid) {
+                showToast('لا يمكن تغيير صلاحيات حسابك من هذه الشاشة', 'error');
+                return;
+            }
+            const permissions = status === 'approved'
+                ? [...card.querySelectorAll('.member-permission:checked')].map(input => input.value)
+                : [];
+            if (status === 'approved' && permissions.length === 0) {
+                showToast('اختر صلاحية واحدة على الأقل قبل الموافقة', 'error');
+                return;
+            }
+            try {
+                await updateDoc(doc(db, 'members', card.dataset.memberId), { status, permissions });
+                showToast(status === 'approved' ? 'تمت الموافقة وحفظ الصلاحيات' : 'تم رفض الطلب أو سحب الصلاحيات', 'success');
+            } catch (error) {
+                console.error(error);
+                showToast('تعذر تحديث العضوية. تحقق من صلاحيات إدارة الأعضاء.', 'error');
+            }
+        };
 
         document.getElementById('reg-last-donation').max = new Date().toLocaleDateString('en-CA');
 
@@ -966,6 +1178,10 @@
         // إرسال نموذج نداء عاجل جديد (لوحة الإدارة)
         document.getElementById('appeal-form').addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (!can('appeals')) {
+                showToast('لا تملك صلاحية إدارة النداءات', 'error');
+                return;
+            }
             const newAppeal = {
                 bloodType: document.getElementById('adm-blood').value,
                 bags: parseInt(document.getElementById('adm-bags').value, 10) || 1,
@@ -995,6 +1211,10 @@
 
         // إغلاق/تلبية نداء
         window.markAppealFulfilled = async function(id) {
+            if (!can('appeals')) {
+                showToast('لا تملك صلاحية إدارة النداءات', 'error');
+                return;
+            }
             try {
                 if (useFirebase) {
                     await updateDoc(doc(db, 'appeals', id), { status: 'fulfilled' });
@@ -1011,6 +1231,10 @@
 
         // حذف نداء
         window.deleteAppeal = async function(id) {
+            if (!can('appeals')) {
+                showToast('لا تملك صلاحية إدارة النداءات', 'error');
+                return;
+            }
             try {
                 if (useFirebase) {
                     await deleteDoc(doc(db, 'appeals', id));
@@ -1026,6 +1250,10 @@
 
         // حذف متبرع
         window.deleteDonor = async function(id) {
+            if (!can('donors')) {
+                showToast('لا تملك صلاحية إدارة المتبرعين', 'error');
+                return;
+            }
             try {
                 if (useFirebase) {
                     await deleteDoc(doc(db, 'donors', id));
@@ -1043,35 +1271,134 @@
         let isAdmin = false;
 
         function openLogin() {
+            if (auth?.currentUser && !isAdmin) {
+                const messages = {
+                    pending: 'طلب عضويتك قيد المراجعة.',
+                    rejected: 'طلب عضويتك مرفوض. تواصل مع مسؤول الموقع.',
+                    unregistered: 'أرسل طلب عضوية ليتمكن المسؤول من مراجعة حسابك.',
+                    error: 'تعذر التحقق من صلاحيات الحساب.'
+                };
+                setMemberAuthNotice(messages[memberStatus] || 'هذا الحساب لا يملك صلاحية لوحة الإدارة.');
+            }
             document.getElementById('login-modal').classList.replace('hidden', 'flex');
         }
         window.closeLogin = function() {
             document.getElementById('login-form').reset();
+            isRegistering = false;
+            updateRegistrationForm();
+            if (!auth?.currentUser) setMemberAuthNotice('');
             document.getElementById('login-modal').classList.replace('flex', 'hidden');
         };
         window.logoutAdmin = async function() {
             if (useFirebase) await signOut(auth);
-            else setAdmin(false);
             switchTab('home');
         };
+        document.getElementById('toggle-member-registration').addEventListener('click', () => {
+            if (!useFirebase) {
+                showToast('تسجيل العضوية غير متاح حتى تهيئة Firebase', 'error');
+                return;
+            }
+            if (auth.currentUser && memberStatus !== 'unregistered') {
+                showToast('لا يمكن إرسال طلب آخر لهذا الحساب', 'info');
+                return;
+            }
+            isRegistering = !isRegistering;
+            setMemberAuthNotice('');
+            updateRegistrationForm();
+        });
+        document.getElementById('member-signout-button').addEventListener('click', async () => {
+            try {
+                await signOut(auth);
+                isRegistering = false;
+                updateRegistrationForm();
+                setMemberAuthNotice('');
+            } catch (error) {
+                console.error(error);
+                showToast('تعذر تسجيل الخروج', 'error');
+            }
+        });
         document.getElementById('login-form').addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (!useFirebase || !auth) {
+                showToast('خدمة الحسابات غير متاحة حالياً', 'error');
+                return;
+            }
+            const submitButton = document.getElementById('login-submit-button');
+            submitButton.disabled = true;
             try {
-                await signInWithEmailAndPassword(auth, document.getElementById('login-user').value.trim(), document.getElementById('login-pass').value);
+                if (isRegistering) {
+                    registeringMember = true;
+                    let user = auth.currentUser;
+                    if (user && memberStatus !== 'unregistered') {
+                        throw new Error('member-request-already-exists');
+                    }
+                    if (!user) {
+                        const credential = await createUserWithEmailAndPassword(
+                            auth,
+                            document.getElementById('login-user').value.trim(),
+                            document.getElementById('login-pass').value
+                        );
+                        user = credential.user;
+                    }
+                    await setDoc(doc(db, 'members', user.uid), {
+                        email: user.email,
+                        displayName: document.getElementById('member-name').value.trim(),
+                        status: 'pending',
+                        permissions: [],
+                        createdAt: Date.now()
+                    });
+                    memberStatus = 'pending';
+                    memberPermissions = new Set();
+                    isRegistering = false;
+                    registeringMember = false;
+                    updateRegistrationForm();
+                    updateAdminAccess();
+                    updateMemberStatusNotice(user);
+                    showToast('تم إرسال طلب العضوية للمراجعة. لا توجد صلاحيات قبل الموافقة.', 'success');
+                    return;
+                }
+
+                await signInWithEmailAndPassword(
+                    auth,
+                    document.getElementById('login-user').value.trim(),
+                    document.getElementById('login-pass').value
+                );
             } catch (err) {
                 console.error(err);
-                const message = err.code === 'auth/operation-not-allowed'
-                    ? 'تسجيل الدخول بالبريد وكلمة المرور غير مفعّل في Firebase'
-                    : err.code === 'auth/unauthorized-domain'
-                        ? 'اسم نطاق الموقع غير معتمد في Firebase Authentication'
-                        : 'اسم المستخدم (البريد الإلكتروني) أو كلمة المرور غير صحيحة';
+                if (registeringMember) {
+                    registeringMember = false;
+                    if (auth.currentUser && !memberStatus) memberStatus = 'unregistered';
+                    updateAdminAccess();
+                    if (auth.currentUser && isRegistering) updateMemberStatusNotice(auth.currentUser);
+                }
+                const message = err.message === 'member-request-already-exists'
+                    ? 'يوجد طلب عضوية لهذا الحساب بالفعل'
+                    : err.code === 'auth/email-already-in-use'
+                        ? 'هذا البريد مسجل بالفعل. سجّل الدخول لعرض حالة العضوية.'
+                        : err.code === 'auth/weak-password'
+                            ? 'كلمة المرور يجب ألا تقل عن 8 أحرف'
+                            : err.code === 'auth/operation-not-allowed'
+                                ? 'تسجيل الدخول بالبريد وكلمة المرور غير مفعّل في Firebase'
+                                : err.code === 'auth/unauthorized-domain'
+                                    ? 'اسم نطاق الموقع غير معتمد في Firebase Authentication'
+                                    : isRegistering
+                                        ? 'تعذر إرسال طلب العضوية. تحقق من البريد وحاول مرة أخرى.'
+                                        : 'البريد الإلكتروني أو كلمة المرور غير صحيحة';
                 showToast(message, 'error');
+            } finally {
+                registeringMember = false;
+                submitButton.disabled = false;
             }
         });
 
         // التنقل بين التبويبات
         window.switchTab = function(tabName) {
-            if ((tabName === 'admin' || tabName === 'donors') && !isAdmin) return openLogin();
+            if (tabName === 'admin' && !isAdmin) return openLogin();
+            if (tabName === 'donors' && !can('donors')) {
+                if (!auth?.currentUser) openLogin();
+                else showToast('لا تملك صلاحية إدارة المتبرعين', 'error');
+                return;
+            }
             document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
             const target = document.getElementById('tab-' + tabName);
             if (target) target.classList.remove('hidden');

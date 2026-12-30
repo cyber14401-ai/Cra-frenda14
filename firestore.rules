@@ -1,26 +1,80 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    function isAdmin() {
-      return request.auth != null
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function legacyAdmin() {
+      return signedIn()
         && exists(/databases/$(database)/documents/admins/$(request.auth.uid));
     }
-    match /admins/{uid} {
-      allow get: if request.auth != null && request.auth.uid == uid;
+
+    function approvedMember() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/members/$(request.auth.uid))
+        && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.status == 'approved';
     }
+
+    function hasPermission(permission) {
+      return legacyAdmin()
+        || (approvedMember()
+          && get(/databases/$(database)/documents/members/$(request.auth.uid)).data.permissions.hasAny([permission, 'full']));
+    }
+
+    function validPermissions(permissions) {
+      return permissions is list
+        && permissions.size() > 0
+        && permissions.size() <= 4
+        && permissions.hasOnly(['appeals', 'donors', 'members', 'full'])
+        && (!permissions.hasAny(['full']) || permissions.size() == 1)
+        && (hasPermission('full') || !permissions.hasAny(['full']));
+    }
+
+    match /admins/{uid} {
+      allow get: if signedIn() && request.auth.uid == uid;
+    }
+
+    match /members/{uid} {
+      allow get: if (signedIn() && request.auth.uid == uid) || hasPermission('members');
+      allow list: if hasPermission('members');
+      allow create: if signedIn()
+        && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['email', 'displayName', 'status', 'permissions', 'createdAt'])
+        && request.resource.data.email is string
+        && request.resource.data.email == request.auth.token.email
+        && request.resource.data.displayName is string
+        && request.resource.data.displayName.size() > 0
+        && request.resource.data.displayName.size() <= 100
+        && request.resource.data.status == 'pending'
+        && request.resource.data.permissions is list
+        && request.resource.data.permissions.size() == 0
+        && request.resource.data.createdAt is number;
+      allow update: if hasPermission('members')
+        && uid != request.auth.uid
+        && request.resource.data.keys().hasOnly(['email', 'displayName', 'status', 'permissions', 'createdAt'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'permissions'])
+        && ((request.resource.data.status == 'approved'
+              && validPermissions(request.resource.data.permissions))
+          || (request.resource.data.status == 'rejected'
+              && request.resource.data.permissions is list
+              && request.resource.data.permissions.size() == 0));
+    }
+
     match /appeals/{id} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow create, update, delete: if hasPermission('appeals');
     }
+
     match /donors/{id} {
-      allow read, update, delete: if isAdmin();
+      allow read, update, delete: if hasPermission('donors');
       allow create: if request.resource.data.keys().hasOnly(
-          ['name','bloodType','gender','phone','area','lastDonation','createdAt'])
+          ['name', 'bloodType', 'gender', 'phone', 'area', 'lastDonation', 'createdAt'])
         && request.resource.data.name is string && request.resource.data.name.size() < 80
         && request.resource.data.phone is string && request.resource.data.phone.size() < 20
         && request.resource.data.area is string && request.resource.data.area.size() < 80
-        && request.resource.data.bloodType in ['O-','O+','A-','A+','B-','B+','AB-','AB+']
-        && request.resource.data.gender in ['male','female']
+        && request.resource.data.bloodType in ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+']
+        && request.resource.data.gender in ['male', 'female']
         && request.resource.data.lastDonation is string && request.resource.data.lastDonation.size() <= 10
         && request.resource.data.createdAt is number;
     }
