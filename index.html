@@ -629,6 +629,13 @@
             <h3 class="text-xl font-black text-center text-slate-900">دخول الإدارة</h3>
             <input type="email" id="login-user" required placeholder="اسم المستخدم (البريد الإلكتروني المسجل)" autocomplete="username" dir="ltr" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-bold text-right">
             <input type="password" id="login-pass" required minlength="8" placeholder="كلمة المرور (8 أحرف على الأقل)" autocomplete="current-password" dir="ltr" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-bold text-right">
+            <button type="button" id="admin-google-link-button" class="w-full py-3 rounded-xl border border-slate-200 text-slate-800 font-bold">دخول Google وربط/تعيين كلمة مرور الإدارة</button>
+            <p class="text-xs text-slate-600 text-center">هذا الخيار للمسؤول الحالي فقط، ولا يمنح صلاحيات جديدة. استخدم حساب Google المرتبط بوثيقة المسؤول.</p>
+            <p id="admin-google-link-notice" class="hidden text-sm text-amber-700 bg-amber-50 rounded-xl p-3"></p>
+            <div id="admin-password-link-fields" class="hidden space-y-3">
+                <input type="password" id="admin-new-password" minlength="8" maxlength="128" placeholder="عيّن كلمة مرور جديدة (8 أحرف على الأقل)" autocomplete="new-password" dir="ltr" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-bold text-right">
+                <button type="button" id="admin-link-password-button" class="w-full py-3 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold">ربط كلمة المرور بحساب الإدارة</button>
+            </div>
             <div id="member-registration-fields" class="hidden space-y-3">
                 <input type="text" id="member-name" placeholder="الاسم الكامل" autocomplete="name" class="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-bold">
                 <p class="text-xs text-amber-700 bg-amber-50 rounded-xl p-3">سيُنشأ الحساب بحالة معلّقة، ولن يدخل لوحة الإدارة حتى يوافق مسؤول ويحدد الصلاحيات.</p>
@@ -666,7 +673,7 @@
     <!-- ربط Firebase ومنطق التطبيق -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
-        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, EmailAuthProvider, linkWithCredential, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, addDoc, updateDoc, deleteDoc, doc, onSnapshot, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // المتغيرات العامة للبيانات
@@ -684,6 +691,8 @@
         let memberRequests = [];
         let registeringMember = false;
         let isRegistering = false;
+        let isLinkingAdminPassword = false;
+        let adminPasswordLinkUid = null;
         let lastMembershipNotice = null;
 
         const FIREBASE_CONFIG = {
@@ -823,7 +832,7 @@
             }
 
             refreshUI();
-            if (hasAdminAccess) {
+            if (hasAdminAccess && !isLinkingAdminPassword) {
                 setMemberAuthNotice('');
                 closeLogin();
                 switchTab('admin');
@@ -837,6 +846,120 @@
             notice.textContent = message;
             notice.classList.toggle('hidden', !message);
         }
+
+        function setAdminGoogleLinkNotice(message) {
+            const notice = document.getElementById('admin-google-link-notice');
+            notice.textContent = message;
+            notice.classList.toggle('hidden', !message);
+        }
+
+        function adminGoogleLinkErrorMessage(error) {
+            const messages = {
+                'auth/operation-not-allowed': 'تسجيل الدخول باستخدام Google غير مفعّل في Firebase Authentication.',
+                'auth/unauthorized-domain': 'نطاق الموقع غير معتمد لتسجيل Google. افتح الموقع من نطاق Firebase Hosting المعتمد.',
+                'auth/popup-blocked': 'المتصفح حظر نافذة Google المنبثقة. اسمح بالنوافذ المنبثقة ثم أعد المحاولة.',
+                'auth/popup-closed-by-user': 'أُغلقت نافذة Google قبل اكتمال الدخول.',
+                'auth/provider-already-linked': 'هذا الحساب مرتبط بالفعل بتسجيل البريد وكلمة المرور. استخدم بياناته الحالية؛ لن ندمج حسابات منفصلة.',
+                'auth/email-already-in-use': 'هذا البريد مرتبط بحساب Firebase مختلف. لا يمكن دمج الحسابات تلقائيًا؛ تواصل مع مالك المشروع.',
+                'auth/credential-already-in-use': 'بيانات البريد مرتبطة بحساب Firebase مختلف. لا يمكن دمج الحسابات تلقائيًا؛ تواصل مع مالك المشروع.',
+                'auth/account-exists-with-different-credential': 'يوجد حساب منفصل لهذا البريد بطريقة دخول أخرى. لا يمكن دمج الحسابات تلقائيًا؛ تواصل مع مالك المشروع.',
+                'auth/weak-password': 'اختر كلمة مرور لا تقل عن 8 أحرف.',
+                'auth/requires-recent-login': 'أعد التحقق من حساب Google ثم حاول ربط كلمة المرور.'
+            };
+            if (error.message === 'admin-link-not-authorized') {
+                return 'حساب Google هذا ليس مسؤولًا حاليًا. لم تُمنح له أي صلاحية؛ استخدم حساب المسؤول الصحيح.';
+            }
+            if (error.message === 'admin-link-not-google') {
+                return 'يلزم حساب Google قبل ربط كلمة مرور الإدارة.';
+            }
+            if (error.message === 'admin-link-auth-changed') {
+                return 'تغير الحساب أثناء العملية. ابدأ تسجيل Google من جديد.';
+            }
+            if (error.message === 'admin-link-weak-password') {
+                return 'اختر كلمة مرور لا تقل عن 8 أحرف.';
+            }
+            if (error.code === 'permission-denied') {
+                return 'تعذر التحقق من وثيقة المسؤول. لم يتم ربط كلمة المرور.';
+            }
+            return messages[error.code] || 'تعذر ربط كلمة المرور. لم تتغير صلاحيات الحساب.';
+        }
+
+        document.getElementById('admin-google-link-button').addEventListener('click', async (event) => {
+            if (!useFirebase || !auth || !db) {
+                showToast('خدمة الحسابات غير متاحة حالياً', 'error');
+                return;
+            }
+            const button = event.currentTarget;
+            button.disabled = true;
+            isLinkingAdminPassword = true;
+            adminPasswordLinkUid = null;
+            document.getElementById('admin-password-link-fields').classList.add('hidden');
+            setAdminGoogleLinkNotice('');
+            try {
+                const provider = new GoogleAuthProvider();
+                provider.setCustomParameters({ prompt: 'select_account' });
+                const result = await signInWithPopup(auth, provider);
+                const user = result.user;
+                if (!user.providerData.some((item) => item.providerId === 'google.com')) {
+                    throw new Error('admin-link-not-google');
+                }
+                const adminSnapshot = await getDoc(doc(db, 'admins', user.uid));
+                if (!adminSnapshot.exists()) {
+                    throw new Error('admin-link-not-authorized');
+                }
+                adminPasswordLinkUid = user.uid;
+                openLogin();
+                document.getElementById('admin-password-link-fields').classList.remove('hidden');
+                document.getElementById('admin-new-password').focus();
+                setAdminGoogleLinkNotice('تم التحقق من حساب المسؤول. عيّن كلمة المرور لربطها بهوية Firebase نفسها.');
+            } catch (error) {
+                console.error(error);
+                isLinkingAdminPassword = false;
+                adminPasswordLinkUid = null;
+                setAdminGoogleLinkNotice(adminGoogleLinkErrorMessage(error));
+            } finally {
+                button.disabled = false;
+            }
+        });
+
+        document.getElementById('admin-link-password-button').addEventListener('click', async (event) => {
+            const button = event.currentTarget;
+            const googleButton = document.getElementById('admin-google-link-button');
+            const passwordInput = document.getElementById('admin-new-password');
+            const password = passwordInput.value;
+            button.disabled = true;
+            googleButton.disabled = true;
+            try {
+                const user = auth?.currentUser;
+                if (!user || user.uid !== adminPasswordLinkUid) {
+                    throw new Error('admin-link-auth-changed');
+                }
+                if (!user.email || !user.providerData.some((item) => item.providerId === 'google.com')) {
+                    throw new Error('admin-link-not-google');
+                }
+                if (password.length < 8 || password.length > 128) {
+                    throw new Error('admin-link-weak-password');
+                }
+                const adminSnapshot = await getDoc(doc(db, 'admins', user.uid));
+                if (!adminSnapshot.exists()) {
+                    throw new Error('admin-link-not-authorized');
+                }
+                const credential = EmailAuthProvider.credential(user.email, password);
+                await linkWithCredential(user, credential);
+                isLinkingAdminPassword = false;
+                adminPasswordLinkUid = null;
+                closeLogin();
+                switchTab('admin');
+                showToast('تم ربط كلمة المرور بهوية المسؤول نفسها. يمكنك الآن الدخول بالبريد وكلمة المرور.', 'success');
+            } catch (error) {
+                console.error(error);
+                setAdminGoogleLinkNotice(adminGoogleLinkErrorMessage(error));
+            } finally {
+                passwordInput.value = '';
+                button.disabled = false;
+                googleButton.disabled = false;
+            }
+        });
 
         function updateMemberStatusNotice(user) {
             if (registeringMember) return;
@@ -1285,6 +1408,10 @@
         window.closeLogin = function() {
             document.getElementById('login-form').reset();
             isRegistering = false;
+            isLinkingAdminPassword = false;
+            adminPasswordLinkUid = null;
+            document.getElementById('admin-password-link-fields').classList.add('hidden');
+            setAdminGoogleLinkNotice('');
             updateRegistrationForm();
             if (!auth?.currentUser) setMemberAuthNotice('');
             document.getElementById('login-modal').classList.replace('flex', 'hidden');
