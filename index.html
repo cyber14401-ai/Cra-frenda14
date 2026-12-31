@@ -948,8 +948,10 @@
                 await linkWithCredential(user, credential);
                 isLinkingAdminPassword = false;
                 adminPasswordLinkUid = null;
-                closeLogin();
-                switchTab('admin');
+                isLegacyAdmin = true;
+                memberStatus = 'approved';
+                memberPermissions = new Set(['appeals', 'donors', 'members', 'full']);
+                updateAdminAccess();
                 showToast('تم ربط كلمة المرور بهوية المسؤول نفسها. يمكنك الآن الدخول بالبريد وكلمة المرور.', 'success');
             } catch (error) {
                 console.error(error);
